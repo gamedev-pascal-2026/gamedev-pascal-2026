@@ -1,9 +1,6 @@
-
-
 <script>
 
    // global variables here
-
    let myGlobalX = 0
    let myClock
    let myScore = 10
@@ -29,7 +26,6 @@ function myHitOther(my1,my2){
    }
 }
 
-
 function myCheckHit(){
    document.all.myText01.value = myScore  // show the present score
 
@@ -40,7 +36,6 @@ function myCheckHit(){
    }   
    
    if ( myHitOther('myImg01','myImg03') ){
-       //alert('you lose')
       document.getElementById('myImg01').style.left = '20px'
       document.all.myText01.value = 'You hit myImg03'  
       myScore -= 1
@@ -59,56 +54,55 @@ function myCheckHit(){
       document.all.myText01.value = 'You shot myImg03'  
       myScore += 1
    }   
-   
 
-   
-  // you LOSE refresh the page
+   // shooting myImg02
+   for (let nr of ['01', '02']) {
+      if ( myHitOther('myBullet' + nr, 'myImg02') ){
+         clearInterval(nr == '01' ? myGun01 : myGun02)
+         document.getElementById('myBullet' + nr).style.left = '-200px'
+         document.all.myText01.value = 'You shot myImg02'
+         myScore += 1
+      }
+   }
+
+   // you LOSE refresh the page
    if (myScore <= 0){
-    document.all.myText01.value = 'You Lose scrore at zero!'  
-    alert('Sorry you lose')
-    location.reload()
+      document.all.myText01.value = 'You Lose scrore at zero!'  
+      alert('Sorry you lose')
+      location.reload()
    }
 
    // YOU WIN and go to next level!
-
    if ( myHitOther('myImg01','myImg04') ){
       document.all.myText01.value = 'You hit myImg04 and you win the game!'  
-       alert('You Win, now go to the next level')
+      alert('You Win, now go to the next level')
       document.getElementById('myImg01').style.left = '20px'
       location = 'https://www.google.ca'
    }
-
-   // more if statements here
-
 }
-
 
 </script>
 
 
-
-
-<body id="myBody" style="background-repeat:repeat; background-size: 80%" background="myBackground01.jpg"  onkeydown="{
+<body id="myBody" style="background-repeat:repeat; background-size: 80%" background="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='navy'/><circle cx='60' cy='50' r='3' fill='white'/><circle cx='220' cy='140' r='2' fill='white'/><circle cx='330' cy='80' r='3' fill='white'/><circle cx='120' cy='240' r='2' fill='white'/></svg>" onkeydown="{
 
    document.all.myText01.value = event.key
 
    if (event.key == 'd') {  // d = go right
-     document.getElementById('myImg01').style.left = parseInt(document.getElementById('myImg01').style.left) + 10 + 'px'
+      document.all.myImg01.style.left = parseInt(document.all.myImg01.style.left) + 10 + 'px'
    }   
-
-   if (event.key == 's') {   // s = go down
-      document.getElementById('myImg01').style.top = parseInt(document.getElementById('myImg01').style.top) + 10 + 'px'
+   if (event.key == 's') {  // s = go down
+      document.all.myImg01.style.top = parseInt(document.all.myImg01.style.top) + 10 + 'px'
    }  
+   if (event.key == 'a') {  // a = go left
+      document.all.myImg01.style.left = parseInt(document.all.myImg01.style.left) - 10 + 'px'
+   }
+   if (event.key == 'w') {  // w = go up
+      document.all.myImg01.style.top = parseInt(document.all.myImg01.style.top) - 10 + 'px'
+   }
 
-   // put more here
-
-
-
-  myCheckHit()     // checks for all collisions
+   myCheckHit()     // checks for all collisions
 }">
-
-
-
 
 
 <h1 align=center><font color=Yellow>t2a26-bullet-Pascal.html</font></h1>
@@ -117,34 +111,20 @@ function myCheckHit(){
 
 <input type=button value="Auto Background Left" onclick="{
   clearInterval(myClock)
-  let myTemp = '100px 0px'
   myClock = setInterval(function(){
       myGlobalX -= 5
-      myTemp =  myGlobalX + 'px 0px'
-      document.getElementById('myBody').style.backgroundPosition = myTemp
+      document.getElementById('myBody').style.backgroundPosition = myGlobalX + 'px 0px'
   }, 100)
-    
 }">
 
-
-<input type=button value="Right" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
-  document.getElementById('myImg01').style.left = parseInt(document.getElementById('myImg01').style.left) + 10 + 'px'
-  myCheckHit()     // checks for all collisions
-}">
-
-<input type=button value="Down" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
-  document.getElementById('myImg01').style.top = parseInt(document.getElementById('myImg01').style.top) + 10 + 'px'
-  myCheckHit()     // checks for all collisions
-}">
-
-
+<input type=button value="Left" onTouchStart="{this.click(); event.preventDefault();}" onclick="document.all.myImg01.style.left = parseInt(document.all.myImg01.style.left) - 10 + 'px'; myCheckHit()">
+<input type=button value="Up" onTouchStart="{this.click(); event.preventDefault();}" onclick="document.all.myImg01.style.top = parseInt(document.all.myImg01.style.top) - 10 + 'px'; myCheckHit()">
+<input type=button value="Right" onTouchStart="{this.click(); event.preventDefault();}" onclick="document.all.myImg01.style.left = parseInt(document.all.myImg01.style.left) + 10 + 'px'; myCheckHit()">
+<input type=button value="Down" onTouchStart="{this.click(); event.preventDefault();}" onclick="document.all.myImg01.style.top = parseInt(document.all.myImg01.style.top) + 10 + 'px'; myCheckHit()">
 
 <input type=button value="shoot" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
 
 if (myShooting > 2 ){myShooting = 1}
-
-
-
 
   // Bullet Number 2
 if (myShooting == 2){
@@ -158,9 +138,6 @@ if (myShooting == 2){
   }, 20)   // speed of bullet faster lower number
 }
 
-
-
-
   // Bullet Number 1
 if (myShooting == 1){
   myShooting += 1
@@ -173,20 +150,12 @@ if (myShooting == 1){
   }, 20)   // speed of bullet faster lower number
 }
 
-
 }"><br><br>
 
+<img id="myImg01" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'><polygon points='5,5 95,40 5,75 25,40' fill='blue'/></svg>" style="position:absolute; width:100px; height:80px; left:10px; top:190px;">
+<img id="myImg02" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'><ellipse cx='50' cy='40' rx='45' ry='35' fill='purple'/><circle cx='35' cy='32' r='8' fill='white'/><circle cx='65' cy='32' r='8' fill='white'/></svg>" style="position:absolute; width:100px; height:80px; left:350px; top:190px;">
+<img id="myImg03" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'><ellipse cx='50' cy='40' rx='45' ry='35' fill='purple'/><circle cx='35' cy='32' r='8' fill='white'/><circle cx='65' cy='32' r='8' fill='white'/></svg>" style="position:absolute; width:100px; height:80px; left:500px; top:190px;">
+<img id="myImg04" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'><rect x='20' y='5' width='6' height='72' fill='black'/><polygon points='26,5 90,22 26,40' fill='green'/></svg>" style="position:absolute; width:100px; height:80px; left:500px; top:400px;">
 
-
-
-
-<img id="myImg01" src="myImgNew.jpg"  style="position:absolute; width:100px; height:80px; left: 10px; top:190px;">
-<img id="myImg02" src="myImgNew.jpg"  style="position:absolute; width:100px; height:80px; left:350px; top:190px;">
-<img id="myImg03" src="myImgNew.jpg"  style="position:absolute; width:100px; height:80px; left:500px; top:190px;">
-<img id="myImg04" src="myImgNew.jpg"  style="position:absolute; width:100px; height:80px; left:500px; top:400px;">
-
-
-<img id="myBullet01" src="myImgNew.jpg"  style="position:absolute; width:10px; height:10px; left: 130px; top:190px;">
-<img id="myBullet02" src="myImgNew.jpg"  style="position:absolute; width:10px; height:10px; left: 150px; top:190px;">
-
-
+<img id="myBullet01" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><circle cx='5' cy='5' r='5' fill='orange'/></svg>" style="position:absolute; width:10px; height:10px; left:130px; top:190px;">
+<img id="myBullet02" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><circle cx='5' cy='5' r='5' fill='orange'/></svg>" style="position:absolute; width:10px; height:10px; left:150px; top:190px;">
