@@ -1,5 +1,3 @@
-
-
 <body id="myBody" onLoad="{
 
   clearInterval(myTimer02)
@@ -11,8 +9,12 @@
      myCheckHit()     // checks for all collisions
   }, 50)
 
-
-}" style="background-repeat:repeat; background-size: 80%" background="myBackground01.jpg">
+}" onkeydown="{
+  if (event.key == 'a') { myMovePlayer(-10, 0) }
+  if (event.key == 'd') { myMovePlayer(10, 0) }
+  if (event.key == 'w') { myMovePlayer(0, -10) }
+  if (event.key == 's') { myMovePlayer(0, 10) }
+}" style="background-repeat:repeat; background-size: 80%" background="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='lightblue'/><circle cx='80' cy='70' r='25' fill='white'/><circle cx='115' cy='70' r='35' fill='white'/></svg>">
 
 <h1 align=center><font color=red>t2a27-random-Pascal.html</font></h1>
 
@@ -24,7 +26,6 @@
    let myClock
    let myTimer01
    let myTimer02
-
 
    // global functions here
 function myHitOther(my1,my2){
@@ -44,88 +45,63 @@ function myHitOther(my1,my2){
    }
 }
 
+function myMovePlayer(x, y){
+   let player = document.getElementById('myImg01')
+   player.style.left = parseInt(player.style.left) + x + 'px'
+   player.style.top  = parseInt(player.style.top)  + y + 'px'
+   myCheckHit()
+}
 
 function myCheckHit(){
 
-   if ( myHitOther('myImg01','myImg02') ){
-       //alert('you lose')
+   if ( myHitOther('myImg01','myImg02') || myHitOther('myImg01','myImg03') ){
       document.getElementById('myImg01').style.left = '20px'
-   }   
-   
-   if ( myHitOther('myImg01','myImg03') ){
-       //alert('you lose')
-      document.getElementById('myImg01').style.left = '20px'
-   }   
-   
-
+   }
 
    // YOU WIN and go to next level!
    if ( myHitOther('myImg01','myImg04') ){
-       alert('You Win, now go to the next level')
+      alert('You Win, now go to the next level')
       document.getElementById('myImg01').style.left = '20px'
       location = 'https://www.google.ca'
    }
 
-   // more if statements here
-
-
    // checking for window boundaries
-
-  if( parseInt(document.getElementById('myImg01').style.left) > window.innerWidth - document.getElementById('myImg01').width ){
+   if( parseInt(document.getElementById('myImg01').style.left) > window.innerWidth - 100 ){
        document.getElementById('myImg01').style.left = '10px'
    }
 
-  if( parseInt(document.getElementById('myImg02').style.left) > window.innerWidth - document.getElementById('myImg02').width ){
-       document.getElementById('myImg02').style.left = (window.innerWidth / 2) + 'px'
+   let enemy = document.getElementById('myImg02')
+   let x = parseInt(enemy.style.left)
+   let y = parseInt(enemy.style.top)
+   if( x < 0 || x > window.innerWidth - 100 || y < 0 || y > window.innerHeight - 80 ){
+       enemy.style.left = (window.innerWidth / 2) + 'px'
+       enemy.style.top  = '190px'
    }
-
-
 }
-
 
 </script>
 
 
-
-
 <input type=button value="Auto Background Left" onclick="{
   clearInterval(myClock)
-  let myTemp = '100px 0px'
   myClock = setInterval(function(){
       myGlobalX -= 5
-      myTemp =  myGlobalX + 'px 0px'
-      document.getElementById('myBody').style.backgroundPosition = myTemp
+      document.getElementById('myBody').style.backgroundPosition = myGlobalX + 'px 0px'
   }, 100)
-    
 }">
 
+<input type=button value="Left"  onclick="myMovePlayer(-10, 0)">
+<input type=button value="Up"    onclick="myMovePlayer(0, -10)">
+<input type=button value="Right" onclick="myMovePlayer(10, 0)">
+<input type=button value="Down"  onclick="myMovePlayer(0, 10)">
 
-<input type=button value="Right" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
-  document.getElementById('myImg01').style.left = parseInt(document.getElementById('myImg01').style.left) + 10 + 'px'
-  myCheckHit()     // checks for all collisions
-}">
-
-<input type=button value="Down" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
-  document.getElementById('myImg01').style.top = parseInt(document.getElementById('myImg01').style.top) + 10 + 'px'
-  myCheckHit()     // checks for all collisions
-}">
-
-
-
-<input type=button value="Auto Right" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
-
+<input type=button value="Auto Right" onclick="{
   clearInterval(myTimer01)
-  myTimer01 = setInterval(function(){
-     document.getElementById('myImg01').style.left = parseInt(document.getElementById('myImg01').style.left) + 10 + 'px'
-     myCheckHit()     // checks for all collisions
-  }, 50)
-
-
+  myTimer01 = setInterval(function(){ myMovePlayer(10, 0) }, 50)
 }"><br><br>
 
 
-<img id="myImg01" src="myImgNew.jpg" title="myImg01" style="position:absolute; width:100px; height:80px; left: 50px; top:190px;">
-<img id="myImg02" src="myImgNew1.jpg" title="myImg02" style="position:absolute; width:100px;  height:80px; left:350px; top:190px;">
-<img id="myImg03" src="myImgNew2.jpg" title="myImg03" style="position:absolute; width:100px; height:80px;  left:500px; top:190px;">
-<img id="myImg04" src="myImgNew3.jpg" title="myImg04" style="position:absolute; width:100px; height:80px; left:500px; top:400px;">
-
+<img id="myImg01" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'><circle cx='50' cy='40' r='38' fill='blue'/></svg>" title="myImg01" style="position:absolute; width:100px; height:80px; left:50px; top:190px;">
+<img id="myImg02" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'><ellipse cx='50' cy='40' rx='45' ry='35' fill='purple'/><circle cx='35' cy='32' r='8' fill='white'/><circle cx='65' cy='32' r='8' fill='white'/></svg>" title="myImg02" style="position:absolute; width:100px; height:80px; left:350px; top:190px;">
+<img id="myImg03" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'><polygon points='50,5 95,75 5,75' fill='red'/></svg>" title="myImg03" style="position:absolute; width:100px; height:80px; left:500px; top:190px;">
+<img id="myImg04" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'><rect x='20' y='5' width='6' height='72' fill='black'/><polygon points='26,5 90,22 26,40' fill='green'/></svg>" title="myImg04" style="position:absolute; width:100px; height:80px; left:500px; top:400px;">
