@@ -1,0 +1,120 @@
+<body id="myBody" style="background-repeat:repeat; background-size: 80%" background="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='skyblue'/><g fill='white'><ellipse cx='90' cy='70' rx='50' ry='20'/><ellipse cx='290' cy='180' rx='60' ry='22'/></g></svg>" onload="{myAuto()}" onclick="{ myFlap() }">
+
+<h1 align=center><font color=red>t2a29-flappy-Pascal.html</font></h1>
+
+
+<script>
+
+   // global variables here
+   let myGlobalX = 0
+   let myClock          // Uhr fuer den Hintergrund
+   let myGameClock      // Uhr fuer das Spiel
+   let myGravity = 0.35
+   let myVelocity = 0   // Geschwindigkeit nach unten
+   let myJump = -7
+   let myHorizontalJump = 3
+
+   // global functions here
+function myHitOther(my1,my2){
+   let a = document.getElementById(my1).style
+   let b = document.getElementById(my2).style
+   let left1   = parseInt(a.left)
+   let right1  = left1 + parseInt(a.width)
+   let top1    = parseInt(a.top)
+   let bottom1 = top1  + parseInt(a.height)
+   let left2   = parseInt(b.left)
+   let right2  = left2 + parseInt(b.width)
+   let top2    = parseInt(b.top)
+   let bottom2 = top2  + parseInt(b.height)
+   return right1 >= left2 && bottom1 >= top2 && left1 <= right2 && top1 <= bottom2
+}
+
+function myFlap(){
+   myVelocity = myJump
+}
+
+function myDoGravity(){
+   let p = document.getElementById('myImg01').style
+   myVelocity += myGravity
+   p.left = parseInt(p.left) + myHorizontalJump + 'px'
+   p.top  = Math.round(parseInt(p.top) + myVelocity) + 'px'
+}
+
+function myAuto(){
+   clearInterval(myGameClock)
+   myGameClock = setInterval(function(){
+      myDoGravity()
+      myCheckHit()     // checks for all collisions
+   }, 30)
+}
+
+function myGoToStart(){
+   document.getElementById('myImg01').style.left = '20px'
+   document.getElementById('myImg01').style.top = '190px'
+   myVelocity = 0
+}
+
+function myRestart(){
+   myGoToStart()
+   myAuto()
+}
+
+function myCheckHit(){
+   if ( myHitOther('myImg01','myImg02') || myHitOther('myImg01','myImg03') ){
+      myGoToStart()
+   }
+
+   // zu tief oder zu hoch
+   let myTop = parseInt(document.getElementById('myImg01').style.top)
+   if (myTop > 600 || myTop < 0){
+      myGoToStart()
+   }
+
+   // YOU WIN and go to next level!
+   if ( myHitOther('myImg01','myImg04') ){
+      clearInterval(myGameClock)
+      alert('You Win, now go to the next level')
+      location = 'https://www.google.ca'
+   }
+
+   // more if statements here
+}
+
+document.addEventListener('keydown', function(event){
+   if (event.code == 'Space'){
+      event.preventDefault()
+      myFlap()
+   }
+})
+
+</script>
+
+
+<input type=button value="Restart" onclick="{ event.stopPropagation(); this.blur(); myRestart() }">
+
+<input type=button value="Auto Background Left" onclick="{
+  clearInterval(myClock)
+  myClock = setInterval(function(){
+      myGlobalX -= 5
+      document.getElementById('myBody').style.backgroundPosition = myGlobalX + 'px 0px'
+  }, 100)
+}">
+
+
+<input type=button value="Right" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
+  document.getElementById('myImg01').style.left = parseInt(document.getElementById('myImg01').style.left) + 10 + 'px'
+  myCheckHit()
+}">
+
+<input type=button value="Down" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
+  document.getElementById('myImg01').style.top = parseInt(document.getElementById('myImg01').style.top) + 10 + 'px'
+  myCheckHit()
+}"><br><br>
+
+
+<img id="myImg01" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 50'><text x='30' y='43' font-size='48' text-anchor='middle'>&#128036;</text></svg>" style="position:absolute; width:60px; height:50px; left:20px; top:190px;">
+<img id="myImg02" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'><rect width='1' height='1' fill='green'/></svg>" style="position:absolute; width:10px; height:200px; left:350px; top:90px;">
+<img id="myImg03" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1' preserveAspectRatio='none'><rect width='1' height='1' fill='green'/></svg>" style="position:absolute; width:200px; height:10px; left:500px; top:400px;">
+<img id="myImg04" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'><text x='50' y='65' font-size='70' text-anchor='middle'>&#127942;</text></svg>" style="position:absolute; width:100px; height:80px; left:800px; top:400px;">
+
+</body>
