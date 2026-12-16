@@ -1,0 +1,170 @@
+<body id="myBody" style="background-repeat:repeat; background-size:80%; min-height:620px; overflow:hidden" background="myBackground01.jpg" onload="{myAuto()}" onclick="{
+      myFly()
+}">
+
+<h1 align=center><font color=red>t2a29-flappy-fred.html</font></h1>
+
+
+<script>
+
+   // global variables here
+   let myGlobalX = 0
+   let myClock              // clock for the background
+   let myGameClock          // clock for the game
+   let myGravity = 0.03
+   let myJump = -40;
+   let myHorizontalJump = 0;    // Fred stays in place
+   let mySpeed = 8;             // speed of the pipes
+
+   // global functions here
+function myHitOther(my1,my2){
+   let left1   = parseInt(document.getElementById(my1).style.left)
+   let right1  = left1 + parseInt(document.getElementById(my1).style.width)
+   let top1    = parseInt(document.getElementById(my1).style.top)
+   let bottom1 = top1  + parseInt(document.getElementById(my1).style.height)
+   let left2   = parseInt(document.getElementById(my2).style.left)
+   let right2  = left2 + parseInt(document.getElementById(my2).style.width)
+   let top2    = parseInt(document.getElementById(my2).style.top)
+   let bottom2 = top2  + parseInt(document.getElementById(my2).style.height)
+   if ((right1  >=  left2  ) &&
+       (bottom1 >=  top2   ) &&
+       (left1   <=  right2 ) &&
+       (top1    <=  bottom2) ){
+       return true
+   }
+}
+
+// character jumps up
+function myFly(){
+   let myTop = parseInt(document.getElementById('myImg01').style.top) + myJump
+   if (myTop < 0) { myTop = 0 }     // do not fly out at the top
+   document.getElementById('myImg01').style.top = myTop + 'px'
+   myCheckHit()
+}
+
+function myDoGravity(){
+   let myVertical   = parseInt(document.getElementById('myImg01').style.top) + 2
+   let myHorizontal = parseInt(document.getElementById('myImg01').style.left)
+   document.getElementById('myImg01').style.left = myHorizontal + myHorizontalJump + 'px'
+   document.getElementById('myImg01').style.top = myVertical + (myVertical * myGravity) + 'px'
+}
+
+// starts the game
+function myAuto(){
+  clearInterval(myGameClock)
+  myGameClock = setInterval(function(){
+      myDoGravity()
+      myMove('myImg02')
+      myMove('myImg03')
+      myMove('myImg05')
+      myMove('myImg06')
+      myMove('myImg07')
+      myMove('myImg08')
+      myMove('myImg09')
+      myMove('myImg10')
+      myMove('myImg04')
+      myCheckHit()     // checks for all collisions
+  }, 100)
+}
+
+// move one picture to the left
+function myMove(my1){
+   document.getElementById(my1).style.left = parseInt(document.getElementById(my1).style.left) - mySpeed + 'px'
+}
+
+// put one picture at a position
+function myPlace(my1,myLeft){
+   document.getElementById(my1).style.left = myLeft + 'px'
+}
+
+// move character back to start
+function myReset(){
+   document.getElementById('myImg01').style.left = '100px'
+   document.getElementById('myImg01').style.top = '250px'
+
+   // pipes and goal back to start
+   myPlace('myImg02',400)
+   myPlace('myImg03',400)
+   myPlace('myImg05',750)
+   myPlace('myImg06',750)
+   myPlace('myImg07',1100)
+   myPlace('myImg08',1100)
+   myPlace('myImg09',1450)
+   myPlace('myImg10',1450)
+   myPlace('myImg04',1850)
+}
+
+function myCheckHit(){
+
+   // pipes
+   if ( myHitOther('myImg01','myImg02') ){ myReset() }
+   if ( myHitOther('myImg01','myImg03') ){ myReset() }
+   if ( myHitOther('myImg01','myImg05') ){ myReset() }
+   if ( myHitOther('myImg01','myImg06') ){ myReset() }
+   if ( myHitOther('myImg01','myImg07') ){ myReset() }
+   if ( myHitOther('myImg01','myImg08') ){ myReset() }
+   if ( myHitOther('myImg01','myImg09') ){ myReset() }
+   if ( myHitOther('myImg01','myImg10') ){ myReset() }
+
+   // fell out at the bottom
+   if ( parseInt(document.getElementById('myImg01').style.top) > 600 ){ myReset() }
+
+   // YOU WIN and go to next level!
+   if ( myHitOther('myImg01','myImg04') ){
+      clearInterval(myGameClock)     // stop the game
+      alert('You Win, now go to the next level')
+      myReset()
+      location = 'https://www.google.ca'
+   }
+
+   // more if statements here
+
+}
+
+// space bar, W or arrow up = fly
+document.onkeydown = function(event){
+   if (event.code == 'Space' || event.code == 'KeyW' || event.code == 'ArrowUp') {
+      event.preventDefault()     // do not scroll or press a button
+      myFly()
+   }
+}
+
+</script>
+
+
+<input type=button value="Auto Background Left" onclick="{
+  event.stopPropagation()
+  clearInterval(myClock)
+  myClock = setInterval(function(){
+      myGlobalX -= 5
+      document.getElementById('myBody').style.backgroundPosition = myGlobalX + 'px 0px'
+  }, 100)
+}">
+
+
+<input type=button value="Right" onclick="{
+  event.stopPropagation()
+  document.getElementById('myImg01').style.left = parseInt(document.getElementById('myImg01').style.left) + 10 + 'px'
+  myCheckHit()
+}">
+
+<input type=button value="Down" onclick="{
+  event.stopPropagation()
+  document.getElementById('myImg01').style.top = parseInt(document.getElementById('myImg01').style.top) + 10 + 'px'
+  myCheckHit()
+}"><br><br>
+
+
+<!-- character -->
+<img id="myImg01" src="myImgNew.jpg"   style="position:absolute; width:100px; height:80px;  left:100px; top:250px;">
+<!-- pipes: top and bottom, with the gap in between -->
+<img id="myImg02" src="pipe_top.png"  style="position:absolute; width:60px;  height:220px; left:400px; top:0px;">
+<img id="myImg03" src="pipe_bottom.png" style="position:absolute; width:60px;  height:180px; left:400px; top:440px;">
+<img id="myImg05" src="pipe_top.png"    style="position:absolute; width:60px;  height:160px; left:750px; top:0px;">
+<img id="myImg06" src="pipe_bottom.png" style="position:absolute; width:60px;  height:240px; left:750px; top:380px;">
+<img id="myImg07" src="pipe_top.png"    style="position:absolute; width:60px;  height:240px; left:1100px; top:0px;">
+<img id="myImg08" src="pipe_bottom.png" style="position:absolute; width:60px;  height:160px; left:1100px; top:460px;">
+<img id="myImg09" src="pipe_top.png"    style="position:absolute; width:60px;  height:180px; left:1450px; top:0px;">
+<img id="myImg10" src="pipe_bottom.png" style="position:absolute; width:60px;  height:220px; left:1450px; top:400px;">
+<!-- goal -->
+<img id="myImg04" src="myGoal.jpg"     style="position:absolute; width:100px; height:80px;  left:1850px; top:300px;">
