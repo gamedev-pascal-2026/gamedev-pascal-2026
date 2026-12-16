@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flappy Fred</title>
+<style>
+  body { margin: 0; text-align: center; font-family: Verdana, sans-serif; background: #12355b; color: white; }
+  h1 { color: #ffd23f; margin: 10px; }
+  #spiel {
+    position: relative; width: 800px; height: 500px; margin: auto;
+    overflow: hidden; cursor: pointer; touch-action: none; user-select: none;
+    background: #6ec6ff url("myBackground01.jpg") repeat-x;
+    background-size: auto 100%;
+    border: 4px solid white; border-radius: 8px;
+  }
+  #vogel { position: absolute; left: 100px; width: 60px; height: 48px; }
+  .rohr { position: absolute; width: 70px; background: #3fa34d; border: 3px solid #1f5c2a; box-sizing: border-box; }
+  #punkte { position: absolute; top: 10px; width: 100%; font-size: 40px; font-weight: bold; text-shadow: 2px 2px black; }
+  #text {
+    position: absolute; top: 180px; left: 150px; width: 500px; padding: 20px 0;
+    background: rgba(0,0,0,0.7); border-radius: 10px; font-size: 22px; line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<h1>Flappy Fred</h1>
+
+<div id="spiel">
+  <div id="rohrOben" class="rohr"></div>
+  <div id="rohrUnten" class="rohr"></div>
+  <img id="vogel" src="myImgNew.jpg" alt="Fred">
+  <div id="punkte">0</div>
+  <div id="text">Klick oder Leertaste zum Fliegen.<br>Schaffe 10 Punkte!</div>
+</div>
+
+<script>
+  // Einstellungen (hier kannst du das Spiel leichter oder schwerer machen)
+  const schwerkraft = 0.4;
+  const sprung = -7;
+  const lueckeGroesse = 170;
+  const zielPunkte = 10;
+
+  // Variablen
+  let y, tempo, rohrX, luecke, punkte, gezaehlt, hintergrundX;
+  let laeuft = false;
+  let uhr;
+  let endeZeit = 0;
+  let rekord = 0;
+
+  const spiel = document.getElementById('spiel');
+  const vogel = document.getElementById('vogel');
+  const oben = document.getElementById('rohrOben');
+  const unten = document.getElementById('rohrUnten');
+  const anzeige = document.getElementById('punkte');
+  const text = document.getElementById('text');
+
+  function neuesRohr() {
+    rohrX = 800;
+    luecke = 50 + Math.random() * (400 - lueckeGroesse);  // zufällige Höhe
+    gezaehlt = false;
+  }
+
+  function zeichnen() {
+    vogel.style.top = y + 'px';
+    vogel.style.transform = 'rotate(' + tempo * 3 + 'deg)';
+    oben.style.left = unten.style.left = rohrX + 'px';
+    oben.style.top = '0px';
+    oben.style.height = luecke + 'px';
+    unten.style.top = luecke + lueckeGroesse + 'px';
+    unten.style.height = 500 - luecke - lueckeGroesse + 'px';
+    anzeige.textContent = punkte;
+  }
+
+  function reset() {
+    y = 220;
+    tempo = 0;
+    punkte = 0;
+    hintergrundX = 0;
+    neuesRohr();
+    zeichnen();
+  }
+
+  function start() {
+    reset();
+    laeuft = true;
+    text.style.display = 'none';
+    clearInterval(uhr);
+    uhr = setInterval(schritt, 20);
+  }
+
+  function ende(nachricht) {
+    laeuft = false;
+    clearInterval(uhr);
+    endeZeit = Date.now();
+    rekord = Math.max(rekord, punkte);
+    text.innerHTML = nachricht + '<br>Punkte: ' + punkte + ' | Rekord: ' + rekord +
+                     '<br>Klick zum Neustart';
+    text.style.display = 'block';
+  }
+
+  function schritt() {
+    tempo += schwerkraft;
+    y += tempo;
+    rohrX -= 3 + punkte * 0.2;   // wird langsam schneller
+    hintergrundX -= 1;
+    spiel.style.backgroundPosition = hintergrundX + 'px 0px';
+
+    if (rohrX < -70) neuesRohr();
+
+    // Punkt, wenn das Rohr vorbei ist
+    if (!gezaehlt && rohrX + 70 < 100) {
+      punkte++;
+      gezaehlt = true;
+    }
+    zeichnen();
+
+    // Zusammenstoß prüfen
+    const beimRohr = rohrX < 160 && rohrX + 70 > 100;
+    const trifftRohr = beimRohr && (y < luecke || y + 48 > luecke + lueckeGroesse);
+
+    if (trifftRohr || y < 0 || y + 48 > 500) ende('Game Over!');
+    else if (punkte >= zielPunkte) ende('Du hast gewonnen!');
+  }
+
+  function fliegen() {
+    if (!laeuft) {
+      if (Date.now() - endeZeit < 600) return;  // kurz warten nach dem Ende
+      start();
+    }
+    tempo = sprung;
+  }
+
+  spiel.addEventListener('pointerdown', fliegen);
+  document.addEventListener('keydown', function (e) {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (!e.repeat) fliegen();
+    }
+  });
+
+  reset();
+</script>
+</body>
+</html>
